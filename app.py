@@ -17,6 +17,11 @@ import unicodedata
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'chave-secreta-padrao-troque-em-producao')
 
+# "Lembrar de mim": o cookie de sessão dura 30 dias em vez de morrer ao fechar o navegador
+app.permanent_session_lifetime = datetime.timedelta(days=30)
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+
 PASTA_ATUAL = os.path.dirname(os.path.abspath(__file__))
 DB_FILE = os.path.join(PASTA_ATUAL, 'atividades.db')
 STATIC_DIR = os.path.join(PASTA_ATUAL, 'static')
@@ -331,6 +336,7 @@ def login():
         conn.close()
 
         if usuario and check_password_hash(usuario['senha_hash'], senha_digitada):
+            session.permanent = True
             session['usuario_id'] = usuario['id']
             session['usuario_login'] = usuario['login']
             session['usuario_nome'] = usuario['nome_responsavel'] or usuario['login']
